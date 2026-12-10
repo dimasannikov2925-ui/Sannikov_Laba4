@@ -1,0 +1,18 @@
+PIPE
+1
+Pipe one by one
+83
+123
+0
+KC
+1
+Kc two by ome
+50
+10
+12
+KC
+2
+kc 3
+12
+1
+2

@@ -14,7 +14,7 @@ int main()
         std::cout << "Log file ERROR!\n";
 
     Manager manager;
-    char vvod;
+    int vvod;
 
     while (true)
     {
@@ -22,11 +22,11 @@ int main()
         while (true)
         {
             std::cout << "\nInput: ";
-            if ((std::cin >> vvod) && (vvod >= '0' && vvod <= '9') &&
+            if ((std::cin >> vvod) && (vvod >= 0 && vvod <= 11) &&
                 std::cin.peek() == '\n')
                 break;
             if (std::cin.eof()) return 0;
-            std::cout << "Input 0-9!\n";
+            std::cout << "Input 0-11!\n";
             std::cin.clear();
             std::cin.ignore(10000, '\n');
         }
@@ -34,34 +34,40 @@ int main()
 
         switch (vvod)
         {
-        case '1':
+        case 1:
             manager.addPipe();
             break;
-        case '2':
+        case 2:
             manager.addKC();
             break;
-        case '3':
+        case 3:
             manager.lookPipes();
             break;
-        case '4':
+        case 4:
             manager.lookKC();
             break;
-        case '5':
+        case 5:
             manager.saveFile();
             break;
-        case '6':
+        case 6:
             manager.loadFile();
             break;
-        case '7':
+        case 7:
             manager.connectKC();
             break;
-        case '8':
+        case 8:
             manager.cheakConnect();
             break;
-        case '9':
+        case 9:
             manager.SortGrafs();
             break;
-        case '0':
+        case 10:
+            manager.ShortWay();
+            break;
+        case 11:
+            manager.MaxFlow();
+            break;
+        case 0:
             std::cout << "\nBye Bye!\n";
             return 0;
         }

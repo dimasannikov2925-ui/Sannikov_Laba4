@@ -25,7 +25,7 @@ private:
 
     void showAllPipes() const;
     void showAllKC() const;
-
+    bool readKCpair(int& firstID, int& secondID) const;
 public:
     void addPipe();
     void addKC();
@@ -37,4 +37,6 @@ public:
     void connectKC();
     void cheakConnect();
     void SortGrafs() const;
+    void ShortWay() const;
+    void MaxFlow() const;
 };

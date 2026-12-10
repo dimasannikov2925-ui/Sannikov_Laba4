@@ -18,6 +18,8 @@ public:
     std::string GetNamepipe() const;
     double GetDlinapipe() const;
     int GetMmpipe() const;
+    double GetWeightpipe() const;
+    int GetCapacitypipe() const;
 };
 std::ostream& operator<<(std::ostream& out, const Pipe& pipe);
 std::istream& operator>>(std::istream& in, Pipe& pipe);

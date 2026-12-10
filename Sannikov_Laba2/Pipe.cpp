@@ -2,6 +2,9 @@
 #include <iostream> 
 #include <string> 
 #include "Utils.h"
+#include <cmath>
+#include <limits>
+
 void Pipe::SetRemontpipe(bool peremennaya)
 {
     remontpipe = peremennaya;
@@ -26,6 +29,33 @@ void Pipe::SetMmpipe(int peremennaya)
     if (chekmmpipe(peremennaya))
         mmpipe = peremennaya;
 }
+
+double Pipe::GetWeightpipe() const
+{
+    if (remontpipe || !std::isfinite(dlinapipe) || dlinapipe <= 0)
+        return std::numeric_limits<double>::infinity();
+
+    return dlinapipe;
+}
+
+int Pipe::GetCapacitypipe() const
+{
+    if (remontpipe || !std::isfinite(dlinapipe) ||
+        dlinapipe <= 0 || !chekmmpipe(mmpipe))
+        return 0;
+
+    const double k = 1000000.0;
+
+    double d = mmpipe / 1000.0;
+    double l = dlinapipe * 1000.0;
+
+    double capacity = k * std::sqrt(std::pow(d, 5) / l);
+
+    if (capacity >= std::numeric_limits<int>::max())
+        return std::numeric_limits<int>::max();
+
+    return static_cast<int>(std::round(capacity));
+}
 std::string Pipe::GetNamepipe() const
 {
     return namepipe;
@@ -44,6 +74,8 @@ std::ostream& operator<<(std::ostream& out, const Pipe& pipe)
     out << "Dlina: " << pipe.GetDlinapipe() << "\n";
     out << "Diametr: " << pipe.GetMmpipe() << "\n";
     out << "Remont: " << pipe.GetRemontpipe() << "\n";
+    out << "Weight: " << pipe.GetWeightpipe() << "\n";
+    out << "Capacity: " << pipe.GetCapacitypipe() << "\n";
 
     return out;
 }

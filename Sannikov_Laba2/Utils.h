@@ -12,8 +12,10 @@ inline void menu()
     std::cout << "5.Save\n";
     std::cout << "6.Open\n";
     std::cout << "7.Connect KC\n";
-    std::cout << "8.Look connect\n";
+    std::cout << "8.Look/Delete connect\n";
     std::cout << "9.Sort Grafh\n";
+    std::cout << "10.Shortest Way\n";
+    std::cout << "11.Max Flow\n";
     std::cout << "0.Exit\n";
 }
 

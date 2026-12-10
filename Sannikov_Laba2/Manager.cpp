@@ -2,7 +2,8 @@
 #include "Utils.h"
 #include <iostream>
 #include <fstream>
-
+#include <limits>
+#include <queue>
 
 void Manager::addPipe()
 {
@@ -862,4 +863,195 @@ void Manager::SortGrafs() const
     }
 
     std::cout << "\n";
+}
+
+bool Manager::readKCpair(int& firstID, int& secondID) const
+{
+    if (kcs.size() < 2)
+    {
+        std::cout << "Malo KC!\n";
+        return false;
+    }
+    showAllKC();
+
+    while (true)
+    {
+        std::cout << "Input first ID KC: ";
+        if ((std::cin >> firstID) && firstID > 0 &&
+            kcs.find(firstID) != kcs.end() && std::cin.peek() == '\n')
+            break;
+        if (std::cin.eof()) return false;
+        std::cout << "HEBEPHO ID!\n";
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+    }
+    std::cerr << firstID << "\n";
+
+    while (true)
+    {
+        std::cout << "Input second ID KC: ";
+        if ((std::cin >> secondID) && secondID > 0 &&
+            kcs.find(secondID) != kcs.end() && firstID != secondID &&
+            std::cin.peek() == '\n')
+            break;
+        if (std::cin.eof()) return false;
+        std::cout << "HEBEPHO ID!\n";
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+    }
+    std::cerr << secondID << "\n";
+    return true;
+}
+
+void Manager::ShortWay() const
+{
+    int firstID, secondID;
+    if (!readKCpair(firstID, secondID)) return;
+
+    const double INF = std::numeric_limits<double>::infinity();
+    std::unordered_map<int, double> dist;
+    std::unordered_map<int, bool> used;
+    std::unordered_map<int, int> prevPipe;
+    std::unordered_map<int, std::vector<int>> outgoing;
+
+    for (const auto& item : kcs)
+    {
+        dist[item.first] = INF;
+        used[item.first] = false;
+    }
+    for (const auto& item : connect)
+    {
+        outgoing[item.second.first].push_back(item.first);
+    }
+    dist[firstID] = 0;
+
+    for (int i = 0; i < static_cast<int>(kcs.size()); i++)
+    {
+        int currentID = 0;
+        double minDist = INF;
+
+        
+        for (const auto& item : kcs)
+        {
+            int id = item.first;
+            if (!used[id] && dist[id] < minDist)
+            {
+                currentID = id;
+                minDist = dist[id];
+            }
+        }
+
+        if (currentID == 0 || currentID == secondID) break;
+        used[currentID] = true;
+
+       
+        for (int pipeID : outgoing[currentID])
+        {
+            int nextID = connect.at(pipeID).second;
+            double weight = pipes.at(pipeID).GetWeightpipe();
+
+            if (used[nextID] || weight == INF) continue;
+
+            double newDist = dist[currentID] + weight;
+            if (newDist < dist[nextID])
+            {
+                dist[nextID] = newDist;
+                prevPipe[nextID] = pipeID;
+            }
+        }
+    }
+
+    if (dist[secondID] == INF)
+    {
+        std::cout << "Way not found!\n";
+        return;
+    }
+
+    std::vector<int> result;
+    int currentID = secondID;
+    while (currentID != firstID)
+    {
+        int pipeID = prevPipe.at(currentID);
+        result.push_back(pipeID);
+        currentID = connect.at(pipeID).first;
+    }
+
+    std::cout << "Shortest way: KC " << firstID;
+    for (int i = static_cast<int>(result.size()) - 1; i >= 0; i--)
+    {
+        int pipeID = result[i];
+        std::cout << " --(Pipe " << pipeID << ")-> KC "
+            << connect.at(pipeID).second;
+    }
+    std::cout << "\nTotal length: " << dist[secondID] << " km\n";
+}
+
+void Manager::MaxFlow() const
+{
+    int firstID, secondID;
+    if (!readKCpair(firstID, secondID)) return;
+
+    std::unordered_map<int, std::unordered_map<int, long long>> residual;
+
+    for (const auto& item : kcs)
+        residual[item.first];
+
+    for (const auto& item : connect)
+    {
+        int from = item.second.first;
+        int to = item.second.second;
+        int capacity = pipes.at(item.first).GetCapacitypipe();
+        if (capacity == 0) continue;
+
+        residual[from][to] += capacity;
+        residual[to][from] += 0;
+    }
+
+    long long maxFlow = 0;
+    while (true)
+    {
+        std::unordered_map<int, int> parent;
+        std::queue<int> ochered;
+        parent[firstID] = firstID;
+        ochered.push(firstID);
+
+   
+        while (!ochered.empty() && parent.find(secondID) == parent.end())
+        {
+            int currentID = ochered.front();
+            ochered.pop();
+
+            for (const auto& item : residual.at(currentID))
+            {
+                int nextID = item.first;
+                if (item.second > 0 && parent.find(nextID) == parent.end())
+                {
+                    parent[nextID] = currentID;
+                    ochered.push(nextID);
+                    if (nextID == secondID) break;
+                }
+            }
+        }
+
+        if (parent.find(secondID) == parent.end()) break;
+
+ 
+        long long minFlow = std::numeric_limits<long long>::max();
+        for (int to = secondID; to != firstID; to = parent.at(to))
+        {
+            int from = parent.at(to);
+            if (residual[from][to] < minFlow)
+                minFlow = residual[from][to];
+        }
+
+
+        for (int to = secondID; to != firstID; to = parent.at(to))
+        {
+            int from = parent.at(to);
+            residual[from][to] -= minFlow;
+            residual[to][from] += minFlow;
+        }
+        maxFlow += minFlow;
+    }
+    std::cout << "Max flow: " << maxFlow << " units\n";
 }
